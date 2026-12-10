@@ -198,7 +198,7 @@
 .mega-menu__panel {
   position: fixed;
   z-index: 20;
-  top: 108px;
+  top: 76px;
   left: 50%;
   width: min(920px, calc(100vw - 56px));
   min-height: 410px;
@@ -218,7 +218,7 @@
     transform 0.18s ease;
 }
 
-.mega-menu:hover .mega-menu__panel {
+.mega-menu--activo .mega-menu__panel {
   opacity: 1;
   pointer-events: auto;
   transform: translate(-50%, 0);
@@ -640,3 +640,17 @@
   color: white;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
 }
+
+/* Encabezado móvil estable y buscador flotante */
+@media (max-width: 1023px) {
+  .encabezado-principal__barra { min-height: 74px; height: 74px; gap: 4px; padding: 0 12px; }
+  .encabezado-principal__marca { width: 72px; height: 60px; }
+  .encabezado-principal__logo { width: 72px; height: 60px; object-position: center; }
+  .encabezado-principal__accion-movil { width: 44px; min-width: 44px; height: 44px; min-height: 44px; color: #f8fafc; }
+  .encabezado-principal__whatsapp { display: none !important; }
+}
+
+.encabezado-principal__menu-busqueda { width: min(360px, calc(100vw - 24px)); padding: 12px; color: #f8fafc; background: #171923; border: 1px solid #2d3140; border-radius: 12px; box-shadow: 0 18px 44px rgba(0,0,0,.38); }
+.encabezado-principal__menu-busqueda .q-field__control { color: #f8fafc; background: #202330; }
+.encabezado-principal__menu-busqueda .q-field__native,.encabezado-principal__menu-busqueda .q-icon { color: #f8fafc; }
+.encabezado-principal__ancla-busqueda { position: relative; width: 44px; height: 44px; flex: 0 0 44px; }

@@ -260,3 +260,8 @@
 .catalogo-paginacion .q-btn {
   color: #19d84f;
 }
+
+.pagina-busqueda { background:#0d0e16; color:#f8fafc; }
+.pagina-busqueda .encabezado-pagina,.pagina-busqueda .encabezado-pagina h1 { color:#f8fafc; }
+.pagina-busqueda .encabezado-pagina p { color:#19d84f; }
+.pagina-busqueda .encabezado-pagina span { color:#a1a8b8; }

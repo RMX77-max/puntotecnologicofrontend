@@ -20,3 +20,8 @@
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
 }
+
+.pagina-categoria { background:#0d0e16; color:#f8fafc; }
+.pagina-categoria .encabezado-pagina,.pagina-categoria .encabezado-pagina h1 { color:#f8fafc; }
+.pagina-categoria .encabezado-pagina p { color:#19d84f; }
+.pagina-categoria .encabezado-pagina span { color:#a1a8b8; }

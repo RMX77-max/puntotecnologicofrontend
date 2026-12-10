@@ -1,95 +1,23 @@
 <template>
-  <section v-revelar="{ efecto: 'subir' }" class="seccion-ubicacion">
-    <div class="seccion-ubicacion__contenido">
-      <div v-revelar="{ efecto: 'izquierda', retraso: 90 }" class="seccion-ubicacion__info">
-        <p>Visitanos</p>
-        <h2>Atencion directa en tienda y por WhatsApp</h2>
-        <span>Coordina tu compra, consulta disponibilidad o solicita asesoria para armar tu setup.</span>
-
-        <div class="seccion-ubicacion__datos">
-          <article>
-            <q-icon name="place" />
-            <div>
-              <strong>{{ ubicacion.ciudad }}</strong>
-              <span>{{ ubicacion.direccion }}</span>
-              <small>{{ ubicacion.referencia }}</small>
-            </div>
-          </article>
-
-          <article>
-            <q-icon name="schedule" />
-            <div>
-              <strong>Horarios</strong>
-              <span v-for="horario in ubicacion.horarios" :key="horario.dias">
-                {{ horario.dias }} · {{ horario.horas }}
-              </span>
-            </div>
-          </article>
-
-          <article>
-            <q-icon name="chat" />
-            <div>
-              <strong>WhatsApp</strong>
-              <span>{{ configuracion?.whatsapp_principal }}</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="seccion-ubicacion__acciones">
-          <q-btn
-            unelevated
-            color="primary"
-            icon="map"
-            label="Como llegar"
-            :href="ubicacion.enlace_mapa"
-            target="_blank"
-          />
-          <q-btn
-            outline
-            color="positive"
-            icon="chat"
-            label="Escribir por WhatsApp"
-            :href="`https://wa.me/${configuracion?.whatsapp_principal || ''}`"
-            target="_blank"
-          />
-        </div>
-      </div>
-
-      <div v-revelar="{ efecto: 'derecha', retraso: 160 }" class="seccion-ubicacion__mapa">
-        <iframe
-          v-if="ubicacion.mapa_embed_url"
-          :src="ubicacion.mapa_embed_url"
-          title="Mapa de ubicacion"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-        />
-        <div v-else class="seccion-ubicacion__mapa-placeholder">
-          <q-icon name="location_on" size="64px" />
-          <strong>{{ ubicacion.ciudad }}</strong>
-          <span>Mapa preparado para conectar con Google Maps.</span>
-        </div>
-      </div>
+  <section v-if="tieneContenido" class="seccion-ubicacion">
+    <div class="seccion-ubicacion__tarjetas">
+      <article v-if="ubicacion.direccion || ubicacion.ciudad" class="seccion-ubicacion__tarjeta">
+        <q-icon name="location_on" />
+        <div><span>Visítanos</span><h2>{{ configuracion?.nombre_tienda || ubicacion.ciudad }}</h2><p>{{ [ubicacion.direccion, ubicacion.ciudad].filter(Boolean).join(' · ') }}</p></div>
+        <q-btn v-if="ubicacion.enlace_mapa" outline no-caps icon="near_me" label="Cómo llegar" :href="ubicacion.enlace_mapa" target="_blank" />
+      </article>
+      <article v-if="configuracion?.whatsapp_principal" class="seccion-ubicacion__tarjeta">
+        <q-icon name="chat" />
+        <div><span>Contacto directo</span><h2>Estamos para ayudarte</h2><p>{{ configuracion.whatsapp_principal }}</p></div>
+        <q-btn unelevated no-caps icon="chat" label="Escribir por WhatsApp" :href="`https://wa.me/${configuracion.whatsapp_principal}`" target="_blank" />
+      </article>
     </div>
   </section>
 </template>
-
 <script setup>
 import { computed } from 'vue'
 import 'src/css/components/ubicacion.css'
-
-const props = defineProps({
-  configuracion: { type: Object, default: null },
-})
-
-const ubicacion = computed(
-  () =>
-    props.configuracion?.ubicacion || {
-      ciudad: 'Cochabamba, Bolivia',
-      direccion: 'Direccion pendiente de configurar',
-      referencia: '',
-      horarios: [],
-      enlace_mapa: 'https://www.google.com/maps',
-      mapa_embed_url: '',
-    },
-)
+const props = defineProps({ configuracion: { type: Object, default: null } })
+const ubicacion = computed(() => props.configuracion?.ubicacion || {})
+const tieneContenido = computed(() => Boolean(props.configuracion?.whatsapp_principal || ubicacion.value.direccion || ubicacion.value.ciudad))
 </script>

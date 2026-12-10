@@ -1,11 +1,5 @@
-﻿<template>
+<template>
   <q-header class="encabezado-principal">
-    <div class="encabezado-principal__aviso">
-      <span>Cotiza por WhatsApp</span>
-      <span>Productos disponibles en tienda</span>
-      <span>Envios coordinados</span>
-    </div>
-
     <q-toolbar class="encabezado-principal__barra">
       <q-btn flat dense round icon="menu" class="lt-md" @click="$emit('abrir-menu')" />
 
@@ -22,6 +16,7 @@
           v-for="grupoMenu in gruposMenu"
           :key="grupoMenu.nombre"
           class="mega-menu"
+          :class="{ 'mega-menu--activo': grupoActivo === grupoMenu.nombre }"
           @mouseenter="grupoActivo = grupoMenu.nombre"
           @mouseleave="grupoActivo = ''"
         >
@@ -29,6 +24,7 @@
             class="mega-menu__disparador"
             :to="grupoMenu.enlace"
             :class="{ 'mega-menu__disparador--activo': grupoActivo === grupoMenu.nombre }"
+            @click="cerrarMenu"
           >
             {{ grupoMenu.nombre }}
             <q-icon name="keyboard_arrow_down" size="20px" />
@@ -37,7 +33,7 @@
           <div class="mega-menu__panel">
             <div class="mega-menu__descubre">
               <span>Descubrelo</span>
-              <router-link :to="grupoMenu.enlace">Todo</router-link>
+              <router-link :to="grupoMenu.enlace" @click="cerrarMenu">Todo</router-link>
               <p>{{ grupoMenu.descripcion }}</p>
             </div>
 
@@ -47,6 +43,7 @@
                 v-for="opcionMenu in grupoMenu.opciones"
                 :key="opcionMenu.nombre"
                 :to="opcionMenu.enlace"
+                @click="cerrarMenu"
               >
                 {{ opcionMenu.nombre }}
               </router-link>
@@ -59,6 +56,7 @@
                 :to="opcionDestacada.enlace"
                 class="mega-menu__tarjeta"
                 :class="{ 'mega-menu__tarjeta--con-imagen': Boolean(opcionDestacada.imagen) }"
+                @click="cerrarMenu"
               >
                 <img
                   v-if="opcionDestacada.imagen"
@@ -77,7 +75,7 @@
         </div>
 
         <router-link to="/catalogo">Catalogo</router-link>
-        <a href="#contacto">Contacto</a>
+        <router-link to="/contacto">Contacto</router-link>
       </nav>
 
       <q-space />
@@ -87,7 +85,7 @@
         dense
         outlined
         placeholder="Buscar"
-        class="encabezado-principal__buscador gt-xs"
+        class="encabezado-principal__buscador gt-sm"
         @keyup.enter="buscarProductos"
       >
         <template #append>
@@ -97,31 +95,27 @@
         </template>
       </q-input>
 
-      <q-btn class="encabezado-principal__carrito" flat round icon="shopping_cart" to="/carrito">
+      <div class="encabezado-principal__ancla-busqueda lt-md">
+        <q-btn flat round icon="search" class="encabezado-principal__accion-movil encabezado-principal__buscar-movil" aria-label="Buscar productos" />
+        <q-menu v-model="buscadorMovilAbierto" anchor="bottom right" self="top right" :offset="[0, 10]" class="encabezado-principal__menu-busqueda" @show="enfocarBusquedaMovil">
+          <q-input ref="campoBusquedaMovil" v-model="busqueda" autofocus dense outlined placeholder="Buscar productos" @keyup.enter="buscarProductos" @keyup.esc="buscadorMovilAbierto = false"><template #append><q-btn flat round dense icon="search" aria-label="Realizar búsqueda" @click="buscarProductos" /></template></q-input>
+        </q-menu>
+      </div>
+
+      <q-btn class="encabezado-principal__carrito gt-sm" flat round icon="shopping_cart" to="/carrito">
         <q-badge v-if="cantidadTotalProductos" color="primary" floating>
           {{ cantidadTotalProductos }}
         </q-badge>
         <q-tooltip>Carrito de cotizacion</q-tooltip>
       </q-btn>
-
-      <q-btn
-        class="encabezado-principal__whatsapp gt-xs"
-        unelevated
-        icon="phone"
-        :href="`https://wa.me/${configuracion?.whatsapp_principal || ''}`"
-        target="_blank"
-      >
-        <q-tooltip>Contactar por WhatsApp</q-tooltip>
-      </q-btn>
+      <router-link class="encabezado-principal__accion-movil encabezado-principal__carrito-movil lt-md" to="/carrito" aria-label="Mi cotización"><q-icon name="shopping_cart" /><q-badge v-if="cantidadTotalProductos" color="primary" floating>{{ cantidadTotalProductos }}</q-badge></router-link>
     </q-toolbar>
-    <MenuCategorias class="gt-sm" :categorias="categorias" />
   </q-header>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import MenuCategorias from './MenuCategorias.vue'
 import logoPuntoTecnologico from 'src/assets/imagenes/marca/logo-punto-tecnologico.png'
 import imagenAlmacenamientos from 'assets/imagenes/productos/categoria-almacenamientos.png'
 import imagenGraficas from 'assets/imagenes/productos/categoria-graficas.png'
@@ -147,6 +141,8 @@ const router = useRouter()
 const carritoStore = useCarritoStore()
 const busqueda = ref('')
 const grupoActivo = ref('')
+const buscadorMovilAbierto = ref(false)
+const campoBusquedaMovil = ref(null)
 const cantidadTotalProductos = computed(() => carritoStore.cantidadTotalProductos)
 
 const gruposMenu = [
@@ -220,7 +216,16 @@ function buscarProductos() {
   const consulta = busqueda.value.trim()
 
   if (!consulta) return
+  buscadorMovilAbierto.value = false
   router.push({ path: '/buscar', query: { q: consulta } })
+}
+
+function enfocarBusquedaMovil() {
+  nextTick(() => campoBusquedaMovil.value?.focus())
+}
+
+function cerrarMenu() {
+  grupoActivo.value = ''
 }
 </script>
 

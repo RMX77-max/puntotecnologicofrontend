@@ -28,3 +28,11 @@ defineProps({
   titulo: { type: String, default: 'Encuentra por tipo de producto' },
 })
 </script>
+
+<style scoped>
+.grilla-categorias {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+</style>

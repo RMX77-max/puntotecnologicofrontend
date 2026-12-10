@@ -1,70 +1,9 @@
-﻿<template>
+<template>
   <q-page class="pagina-inicio pagina-inicio--punto">
     <q-inner-loading :showing="catalogoStore.cargando" color="primary" />
 
     <BannerPromocional :banners="bannersPrincipales" />
-
-    <section v-revelar="{ efecto: 'subir' }" class="seccion-contenido punto-zonas-home">
-      <div v-revelar="{ efecto: 'subir', retraso: 80 }" class="seccion-contenido__encabezado">
-        <div>
-          <p>Zonas gamer</p>
-          <h2>Busca por setup, categoria o componente</h2>
-        </div>
-      </div>
-
-      <div class="punto-zonas-home__grid">
-        <router-link
-          v-for="(zona, indice) in zonasGamer"
-          :key="zona.texto"
-          v-revelar="{ efecto: 'subir', retraso: 110 + indice * 65 }"
-          :to="zona.enlace"
-          class="punto-zonas-home__item"
-        >
-          <q-icon :name="zona.icono" size="28px" />
-          <span>{{ zona.texto }}</span>
-          <small>{{ zona.descripcion }}</small>
-        </router-link>
-      </div>
-    </section>
-
-    <SeccionBannerProductos
-      etiqueta="Promociones y ofertas"
-      titulo="Ofertas activas"
-      :productos="productosOfertas"
-      etiqueta-banner="Banners"
-      titulo-banner="Promociones principales"
-      descripcion-banner="Espacio para banners de temporada, combos gamer y descuentos destacados."
-      icono-banner="local_offer"
-      variante="compacta"
-      :banner="bannerOfertas"
-    />
-
-    <section v-revelar="{ efecto: 'subir' }" class="seccion-contenido ultimas-busquedas-home">
-      <div v-revelar="{ efecto: 'subir', retraso: 80 }" class="seccion-contenido__encabezado">
-        <div>
-          <p>Ultimas busquedas</p>
-          <h2>Accesos rapidos</h2>
-        </div>
-      </div>
-
-      <div class="ultimas-busquedas-home__lista">
-        <router-link
-          v-for="busqueda in busquedasRapidas"
-          :key="busqueda.texto"
-          :to="busqueda.enlace"
-          class="ultimas-busquedas-home__item"
-        >
-          <q-icon :name="busqueda.icono" size="22px" />
-          <span>{{ busqueda.texto }}</span>
-        </router-link>
-      </div>
-    </section>
-
-    <SeccionCategorias
-      etiqueta="Categorias"
-      titulo="Todo para completar tu estacion"
-      :categorias="categoriasInicio"
-    />
+    <SeccionCombos id="combos" :combos="combos" />
 
     <SeccionProductosPopulares
       etiqueta="Los mas vendidos"
@@ -72,21 +11,44 @@
       :productos="productosMasVendidos"
     />
 
-    <SeccionUbicacion :configuracion="configuracionStore.configuracion" />
+    <SeccionCategorias
+      etiqueta="Explora por categoría"
+      titulo="Encuentra lo que estás buscando"
+      :categorias="categoriasInicio"
+    />
+
+    <section v-if="productosRestantes.length" class="seccion-contenido productos-catalogo-home">
+      <header class="seccion-contenido__encabezado">
+        <div><p>Catálogo</p><h2>Más productos disponibles</h2></div>
+        <q-btn flat no-caps icon-right="arrow_forward" label="Ver catálogo completo" to="/catalogo" />
+      </header>
+      <q-infinite-scroll :offset="320" @load="cargarMasProductos">
+        <div class="grilla-productos">
+          <TarjetaProducto v-for="producto in productosVisibles" :key="producto.id" :producto="producto" />
+        </div>
+        <template #loading><div class="productos-catalogo-home__carga"><q-spinner color="primary" size="34px"/><span>Cargando más productos…</span></div></template>
+      </q-infinite-scroll>
+    </section>
+
+    <DirectorioSucursales :sucursales="sucursalesContacto" compacto />
   </q-page>
 </template>
 
 <script setup>
 import { useMeta } from 'quasar'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import BannerPromocional from 'components/inicio/BannerPromocional.vue'
-import SeccionBannerProductos from 'components/inicio/SeccionBannerProductos.vue'
-import SeccionCategorias from 'components/inicio/SeccionCategorias.vue'
 import SeccionProductosPopulares from 'components/inicio/SeccionProductosPopulares.vue'
-import SeccionUbicacion from 'components/inicio/SeccionUbicacion.vue'
+import SeccionCategorias from 'components/inicio/SeccionCategorias.vue'
+import DirectorioSucursales from 'components/contacto/DirectorioSucursales.vue'
+import SeccionCombos from 'components/catalogo/SeccionCombos.vue'
+import TarjetaProducto from 'components/catalogo/TarjetaProducto.vue'
+import { obtenerCombosPublicos } from 'src/services/api/combosServicio'
 import { useCatalogoStore } from 'src/stores/catalogoStore'
-import { useConfiguracionStore } from 'src/stores/configuracionStore'
+import { sucursalesContacto } from 'src/data/sucursalesContacto'
 import 'src/css/pages/inicio.css'
+import 'src/css/comercial.css'
+import 'src/css/pages/inicio-punto.css'
 
 useMeta({
   title: 'Punto Tecnologico | Catalogo tecnologico',
@@ -99,50 +61,49 @@ useMeta({
 })
 
 const catalogoStore = useCatalogoStore()
-const configuracionStore = useConfiguracionStore()
 
-const zonasGamer = [
-  { texto: 'Perifericos', descripcion: 'Mouse, teclado, audio y setup', enlace: '/buscar?q=perifericos', icono: 'keyboard' },
-  { texto: 'Monitores', descripcion: 'Pantallas para jugar y trabajar', enlace: '/buscar?q=monitor', icono: 'desktop_windows' },
-  { texto: 'Laptops', descripcion: 'Portatiles gamer y oficina', enlace: '/categoria/laptops', icono: 'laptop' },
-  { texto: 'Componentes', descripcion: 'RAM, SSD, fuentes y upgrades', enlace: '/catalogo', icono: 'memory' },
-]
-
-const busquedasRapidas = [
-  { texto: 'Componentes', enlace: '/catalogo', icono: 'memory' },
-  { texto: 'Laptops', enlace: '/categoria/laptops', icono: 'laptop' },
-  { texto: 'Perifericos', enlace: '/buscar?q=perifericos', icono: 'keyboard' },
-  { texto: 'Monitores', enlace: '/buscar?q=monitor', icono: 'desktop_windows' },
-  { texto: 'Impresoras', enlace: '/buscar?q=impresora', icono: 'print' },
-  { texto: 'Accesorios', enlace: '/buscar?q=accesorio', icono: 'extension' },
-  { texto: 'Teclados mecanicos', enlace: '/buscar?q=teclado%20mecanico', icono: 'keyboard_alt' },
-  { texto: 'Mouses', enlace: '/buscar?q=mouse', icono: 'mouse' },
-]
+const combos = ref([])
+const cantidadProductosVisibles = ref(12)
 
 function bannersPorUbicacion(ubicacion) {
   return catalogoStore.banners
-    .filter((banner) => banner.ubicacion === ubicacion)
+    .filter(
+      (banner) => banner.ubicacion === ubicacion || (!banner.ubicacion && ubicacion === 'principal'),
+    )
     .sort((a, b) => Number(a.orden || 0) - Number(b.orden || 0))
 }
 
 const bannersPrincipales = computed(() => bannersPorUbicacion('principal'))
-const bannerOfertas = computed(() => bannersPorUbicacion('ofertas')[0] || null)
-const categoriasInicio = computed(() => catalogoStore.categoriasDestacadas.slice(0, 8))
 const productosDisponibles = computed(() =>
   catalogoStore.productos.filter((producto) => producto.stock_publico?.disponible),
 )
-const productosOfertas = computed(() => {
-  const ofertas = catalogoStore.ofertas.slice(0, 3)
-
-  if (ofertas.length) return ofertas
-
-  return productosDisponibles.value.slice(0, 3)
-})
 const productosMasVendidos = computed(() => {
   const destacados = catalogoStore.productosPopulares.slice(0, 8)
 
   if (destacados.length) return destacados
 
   return productosDisponibles.value.slice(3, 11)
+})
+const categoriasInicio = computed(() => {
+  const destacadas = catalogoStore.categoriasDestacadas
+  return (destacadas.length ? destacadas : catalogoStore.categorias).slice(0, 8)
+})
+const productosRestantes = computed(() => {
+  const destacados = new Set(productosMasVendidos.value.map((producto) => Number(producto.id)))
+  return productosDisponibles.value.filter((producto) => !destacados.has(Number(producto.id)))
+})
+const productosVisibles = computed(() => productosRestantes.value.slice(0, cantidadProductosVisibles.value))
+
+function cargarMasProductos(_indice, finalizar) {
+  if (cantidadProductosVisibles.value >= productosRestantes.value.length) {
+    finalizar(true)
+    return
+  }
+  cantidadProductosVisibles.value = Math.min(cantidadProductosVisibles.value + 12, productosRestantes.value.length)
+  finalizar(cantidadProductosVisibles.value >= productosRestantes.value.length)
+}
+
+onMounted(async () => {
+  try { combos.value = await obtenerCombosPublicos() } catch { combos.value = [] }
 })
 </script>

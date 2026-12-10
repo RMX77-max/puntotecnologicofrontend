@@ -1,0 +1,30 @@
+.encabezado-principal { background: #0d0e16; border-bottom-color: #2d3140; }
+.encabezado-principal__barra { min-height: 68px; padding-block: 7px; }
+.encabezado-principal__marca { flex: 0 0 auto; }
+.encabezado-principal__logo { width: auto; max-width: 152px; height: 48px; object-fit: contain; transform: scale(1.28); transform-origin: left center; }
+.encabezado-principal__nav { gap: 18px; }
+.encabezado-principal__nav > a,
+.mega-menu__disparador { font-size: 13px; }
+.encabezado-principal__buscador { width: clamp(190px, 18vw, 290px); }
+.encabezado-principal__buscador .q-field__control { min-height: 40px; height: 40px; }
+.encabezado-principal__carrito,
+.encabezado-principal__whatsapp { width: 40px; height: 40px; min-height: 40px; }
+.menu-categorias { min-height: 38px; border-top: 1px solid #2d3140; background: #171923; }
+.menu-categorias a { min-height: 38px; padding: 0 14px; font-size: 12px; }
+.pie-pagina { background: #11121a; border-top: 1px solid #2d3140; }
+.pie-pagina__contenido { color: #a1a8b8; }
+.pie-pagina h2,
+.pie-pagina h3 { color: #f8fafc; }
+
+@media (max-width: 1023px) {
+  .encabezado-principal__barra { display:grid!important;width:100%;max-width:none;margin:0;grid-template-columns:40px minmax(72px,110px) 1fr 40px 40px;gap:6px;min-height:62px;height:62px; }
+  .encabezado-principal__logo { max-width: 132px; height: 42px; }
+  .encabezado-principal__busqueda-movil{padding:8px 12px;border-top:1px solid #2d3140;background:#171923}.encabezado-principal__busqueda-movil .q-field__control{height:40px;min-height:40px;background:#202330}
+  .encabezado-principal__whatsapp{display:none!important}.encabezado-principal__accion-movil{position:fixed;top:11px;z-index:7000;width:40px;height:40px;display:grid!important;place-items:center;border:1px solid #2d3140;border-radius:50%;background:#202330;color:#f8fafc;text-decoration:none}.encabezado-principal__accion-movil .q-icon{font-size:22px}.encabezado-principal__buscar-movil{right:54px}.encabezado-principal__carrito-movil{right:8px}.encabezado-principal__barra>.q-space{display:block;grid-column:3}
+}
+
+@media (max-width: 599px) {
+  .encabezado-principal__barra { min-height: 62px; height:62px; flex-wrap: nowrap; padding: 6px 10px; }
+  .encabezado-principal__logo { max-width: 104px; height: 34px; }
+}
+.drawer-catalogo .q-item{color:#a1a8b8;background:transparent}.drawer-catalogo .q-item.q-router-link--active:not(.drawer-catalogo__item--activo){color:#a1a8b8;background:transparent}.drawer-catalogo .drawer-catalogo__item--activo{color:#19d84f!important;background:rgba(25,216,79,.12)!important}

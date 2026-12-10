@@ -1,6 +1,6 @@
 .banner-promocional {
   position: relative;
-  min-height: min(520px, 54vw);
+  min-height: 0;
   overflow: hidden;
   color: white;
   background:
@@ -11,7 +11,7 @@
 .banner-promocional__carrusel,
 .banner-promocional__slide {
   width: 100%;
-  min-height: min(520px, 54vw);
+  min-height: 0;
   background: transparent;
 }
 
@@ -20,8 +20,10 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
+
+.banner-promocional__picture { display: block; width: 100%; height: 100%; }
 
 .banner-promocional::after {
   content: '';
@@ -119,7 +121,7 @@
   .banner-promocional__slide,
   .banner-promocional__contenido,
   .banner-promocional__placeholder {
-    min-height: 430px;
+    min-height: 0;
   }
 
   .banner-promocional__contenido,

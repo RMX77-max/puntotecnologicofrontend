@@ -1,14 +1,15 @@
 <template>
-  <section v-revelar="{ efecto: 'subir' }" class="seccion-banner-productos" :class="clasesSeccion">
+  <section v-if="productos.length || banner?.imagen_url" v-revelar="{ efecto: 'subir' }" class="seccion-banner-productos" :class="clasesSeccion">
     <header class="seccion-banner-productos__encabezado">
       <p>{{ etiqueta }}</p>
       <h2>{{ titulo }}</h2>
     </header>
 
-    <div class="seccion-banner-productos__contenido">
+    <div class="seccion-banner-productos__contenido" :class="{ 'seccion-banner-productos__contenido--sin-banner': !banner?.imagen_url }">
       <router-link
+        v-if="banner?.imagen_url"
         class="seccion-banner-productos__banner"
-        :class="{ 'seccion-banner-productos__banner--con-imagen': Boolean(banner?.imagen_url) }"
+        :class="{ 'seccion-banner-productos__banner--con-imagen': true }"
         :to="banner?.enlace || enlaceBanner"
       >
         <img
@@ -16,14 +17,6 @@
           :src="banner.imagen_url"
           :alt="banner.titulo || tituloBanner"
         />
-        <template v-else>
-          <q-icon :name="iconoBanner" size="44px" />
-          <div>
-            <span>{{ etiquetaBanner }}</span>
-            <strong>{{ tituloBanner }}</strong>
-            <small>{{ descripcionBanner }}</small>
-          </div>
-        </template>
       </router-link>
 
       <div v-if="productos.length" class="seccion-banner-productos__productos">
@@ -65,3 +58,21 @@ const clasesSeccion = computed(() => ({
   'seccion-banner-productos--ancha': props.variante === 'ancha',
 }))
 </script>
+
+<style scoped>
+.seccion-banner-productos__productos {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.seccion-banner-productos__contenido--sin-banner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.seccion-banner-productos__contenido--sin-banner .seccion-banner-productos__productos {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+</style>
